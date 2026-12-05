@@ -7,13 +7,50 @@
   <body>
     <h1>Planning : {{ matiere.nom }}</h1>
 
+    {% with messages = get_flashed_messages(with_categories=true) %} {% for categorie, message in messages %}
+    <p class="{{ categorie }}">{{ message }}</p>
+    {% endfor %} {% endwith %}
+
     <ul>
       {% for s in matiere.seances_prevues %}
-      <li>{{ jours[s.jour] }} : {{ s.heures }} h ({{ s.methode }})</li>
+      <li>{{ jours[s.jour] }} : {{ s.heures }} h ({{ s.methode }}){% if s.note %} - {{ s.note }}{% endif %}</li>
       {% else %}
       <li>Aucune séance prévue.</li>
       {% endfor %}
     </ul>
+    <h2>Ajouter une séance</h2>
+    <form method="post" action="{{ url_for('matieres.ajouter_seance', id=matiere.id) }}">
+      <label
+        >Jour
+        <select name="jour">
+          {% for nom in jours %}
+          <option value="{{ loop.index0 }}">{{ nom }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label
+        >Heures
+        <input name="heures" type="number" min="0.5" max="4" step="0.5" value="1" />
+      </label>
+
+      <label
+        >Méthode
+        <select name="methode">
+          <option value="exercice">Exercice</option>
+          <option value="memorisation">Apprendre et mémoriser</option>
+          <option value="relecture">Relire le cours</option>
+          <option value="devoirs">Devoirs ancients</option>
+        </select>
+      </label>
+
+      <label
+        >Note
+        <input name="note" placeholder="Ex : matin, chapitre 3" />
+      </label>
+
+      <button type="submit">Ajouter</button>
+    </form>
 
     <a href="{{ url_for('matieres.liste') }}">Retour</a>
   </body>
