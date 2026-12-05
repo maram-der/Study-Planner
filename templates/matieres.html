@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mes matières</title>
+  </head>
+  <body>
+    <h1>Mes matières</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% for categorie, message in messages %}
+    <p class="{{ categorie }}">{{ message }}</p>
+    {% endfor %} {% endwith %}
+
+    <a href="{{ url_for('matieres.ajouter') }}">Ajouter une matière</a>
+
+    <ul>
+      {% for m in matieres %}
+      <li>{{ m.nom }} (coefficient {{ m.coefficient }})</li>
+      {% else %}
+      <li>Aucune matière pour le moment.</li>
+      {% endfor %}
+    </ul>
+  </body>
+</html>

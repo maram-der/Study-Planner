@@ -2,6 +2,7 @@ from flask import Flask
 from flask_login import LoginManager, login_required, current_user
 from models import db, Utilisateur
 from routes.auth import auth
+from routes.matieres import matieres
 
 
 app = Flask(__name__)
@@ -9,7 +10,8 @@ app.config["SECRET_KEY"] = "change moi plus tard"
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///studyplanner.db"
 
 db.init_app(app)
-app.register_blueprint(auth)
+app.register_blueprint(auth)  ##blue prints
+app.register_blueprint(matieres)
 login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = (
