@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Inscription</title>
+  </head>
+  <body>
+    <h1>Inscription</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% for categorie, message in messages %}
+    <p class="{{ categorie }}">{{ message }}</p>
+    {% endfor %} {% endwith %}
+
+    <form method="post">
+      <input name="nom" placeholder="Nom" required />
+      <input name="email" type="email" placeholder="Email" required />
+      <input name="date_naissance" type="date" required />
+      <input name="niveau_etude" placeholder="Niveau d'étude" />
+      <input name="mdp" type="password" placeholder="Mot de passe" required />
+      <input name="mdp2" type="password" placeholder="Confirmer" required />
+      <button type="submit">S'inscrire</button>
+    </form>
+  </body>
+</html>

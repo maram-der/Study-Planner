@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Connexion</title>
+  </head>
+  <body>
+    <h1>Connexion</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% for categorie, message in messages %}
+    <p class="{{ categorie }}">{{ message }}</p>
+    {% endfor %} {% endwith %}
+
+    <form method="post">
+      <input name="email" type="email" placeholder="Email" required />
+      <input name="mdp" type="password" placeholder="Mot de passe" required />
+      <button type="submit">Se connecter</button>
+    </form>
+  </body>
+</html>
