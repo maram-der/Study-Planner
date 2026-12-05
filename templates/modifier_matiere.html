@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Modifier une matière</title>
+  </head>
+  <body>
+    <h1>Modifier une matière</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% for categorie, message in messages %}
+    <p class="{{ categorie }}">{{ message }}</p>
+    {% endfor %} {% endwith %}
+
+    <form method="post">
+      <input name="nom" value="{{ matiere.nom }}" required />
+      <input name="coefficient" type="number" min="1" value="{{ matiere.coefficient }}" />
+      <button type="submit">Enregistrer</button>
+    </form>
+    <a href="{{ url_for('matieres.liste') }}">Retour</a>
+  </body>
+</html>

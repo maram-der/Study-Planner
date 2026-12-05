@@ -41,3 +41,46 @@ def ajouter():
         return redirect(url_for("matieres.liste"))
 
     return render_template("ajouter_matiere.html")
+
+
+@matieres.route("/matieres/<int:id>/modifier", methods=["GET", "POST"])
+@login_required
+def modifier(id):
+    m = Matiere.query.filter_by(id=id, id_utilisateur=current_user.id).first_or_404()
+
+    if request.method == "POST":
+        nom = request.form.get("nom", "").strip()
+        coefficient = request.form.get("coefficient", "1")
+
+        if not nom:
+            flash("Le nom de la matière est obligatoire.", "danger")
+            return render_template("modifier_matiere.html", matiere=m)
+
+        try:
+            coefficient = int(coefficient)
+        except ValueError:
+            flash("Le coefficient doit être un nombre.", "danger")
+            return render_template("modifier_matiere.html", matiere=m)
+
+        if coefficient < 1:
+            flash("Le coefficient doit être au moins 1.", "danger")
+            return render_template("modifier_matiere.html", matiere=m)
+
+        m.nom = nom
+        m.coefficient = coefficient
+        db.session.commit()
+
+        flash("Matière modifiée.", "success")
+        return redirect(url_for("matieres.liste"))
+
+    return render_template("modifier_matiere.html", matiere=m)
+
+
+@matieres.route("/matieres/<int:id>/supprimer", methods=["POST"])
+@login_required
+def supprimer(id):
+    m = Matiere.query.filter_by(id=id, id_utilisateur=current_user.id).first_or_404()
+    db.session.delete(m)
+    db.session.commit()
+    flash("Matière supprimée.", "success")
+    return redirect(url_for("matieres.liste"))
