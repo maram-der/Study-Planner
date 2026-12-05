@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Planning</title>
+  </head>
+  <body>
+    <h1>Planning : {{ matiere.nom }}</h1>
+
+    <ul>
+      {% for s in matiere.seances_prevues %}
+      <li>{{ jours[s.jour] }} : {{ s.heures }} h ({{ s.methode }})</li>
+      {% else %}
+      <li>Aucune séance prévue.</li>
+      {% endfor %}
+    </ul>
+
+    <a href="{{ url_for('matieres.liste') }}">Retour</a>
+  </body>
+</html>

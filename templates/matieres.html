@@ -18,6 +18,7 @@
       <li>
         {{ m.nom }} (coefficient {{ m.coefficient }}, {{ m.nbr_cours_total }} cours, {{ m.heure_semaine }} h/semaine)
         <a href="{{ url_for('matieres.modifier', id=m.id) }}">Modifier</a>
+        <a href="{{ url_for('matieres.planning', id=m.id) }}">Planning</a>
         <form
           method="post"
           action="{{ url_for('matieres.supprimer', id=m.id) }}"

@@ -130,3 +130,13 @@ def supprimer(id):
     db.session.commit()
     flash("Matière supprimée.", "success")
     return redirect(url_for("matieres.liste"))
+
+
+JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
+
+
+@matieres.route("/matieres/<int:id>/planning", methods=["GET"])
+@login_required
+def planning(id):
+    m = Matiere.query.filter_by(id=id, id_utilisateur=current_user.id).first_or_404()
+    return render_template("planning.html", matiere=m, jours=JOURS)
