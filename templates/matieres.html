@@ -16,7 +16,7 @@
     <ul>
       {% for m in matieres %}
       <li>
-        {{ m.nom }} (coefficient {{ m.coefficient }})
+        {{ m.nom }} (coefficient {{ m.coefficient }}, {{ m.nbr_cours_total }} cours, {{ m.heure_semaine }} h/semaine)
         <a href="{{ url_for('matieres.modifier', id=m.id) }}">Modifier</a>
         <form
           method="post"

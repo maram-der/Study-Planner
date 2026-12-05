@@ -18,6 +18,8 @@ def ajouter():
     if request.method == "POST":
         nom = request.form.get("nom", "").strip()
         coefficient = request.form.get("coefficient", "1")
+        nbr_cours_total = request.form.get("nbr_cours_total", "0")
+        heure_semaine = request.form.get("heure_semaine", "1")
 
         if not nom:
             flash("Le nom de la matière est obligatoire.", "danger")
@@ -28,12 +30,35 @@ def ajouter():
         except ValueError:
             flash("Le coefficient doit être un nombre.", "danger")
             return render_template("ajouter_matiere.html")
+        try:
+            nbr_cours_total = int(nbr_cours_total)
+        except ValueError:
+            flash("Le nombre de cours total doit être un nombre.", "danger")
+            return render_template("ajouter_matiere.html")
+        try:
+            heure_semaine = float(heure_semaine)
+        except ValueError:
+            flash("Les heures à faire par semaine doivent être un nombre.", "danger")
+            return render_template("ajouter_matiere.html")
 
         if coefficient < 1:
             flash("Le coefficient doit être au moins 1.", "danger")
             return render_template("ajouter_matiere.html")
+        if nbr_cours_total < 0:
+            flash("Le nombre de cours ne peut pas être négatif.", "danger")
+            return render_template("ajouter_matiere.html")
 
-        m = Matiere(nom=nom, coefficient=coefficient, id_utilisateur=current_user.id)
+        if heure_semaine < 0 or heure_semaine > 100:
+            flash("Les heures par semaine doivent être entre 0 et 100.", "danger")
+            return render_template("ajouter_matiere.html")
+
+        m = Matiere(
+            nom=nom,
+            coefficient=coefficient,
+            nbr_cours_total=nbr_cours_total,
+            heure_semaine=heure_semaine,
+            id_utilisateur=current_user.id,
+        )
         db.session.add(m)
         db.session.commit()
 
@@ -51,6 +76,8 @@ def modifier(id):
     if request.method == "POST":
         nom = request.form.get("nom", "").strip()
         coefficient = request.form.get("coefficient", "1")
+        nbr_cours_total = request.form.get("nbr_cours_total", "0")
+        heure_semaine = request.form.get("heure_semaine", "1")
 
         if not nom:
             flash("Le nom de la matière est obligatoire.", "danger")
@@ -61,13 +88,32 @@ def modifier(id):
         except ValueError:
             flash("Le coefficient doit être un nombre.", "danger")
             return render_template("modifier_matiere.html", matiere=m)
+        try:
+            nbr_cours_total = int(nbr_cours_total)
+        except ValueError:
+            flash("Le nombre de cours total doit être un nombre.", "danger")
+            return render_template("ajouter_matiere.html", matiere=m)
+        try:
+            heure_semaine = float(heure_semaine)
+        except ValueError:
+            flash("Les heures à faire par semaine doivent être un nombre.", "danger")
+            return render_template("ajouter_matiere.html", matiere=m)
 
         if coefficient < 1:
             flash("Le coefficient doit être au moins 1.", "danger")
             return render_template("modifier_matiere.html", matiere=m)
+        if nbr_cours_total < 0:
+            flash("Le nombre de cours ne peut pas être négatif.", "danger")
+            return render_template("ajouter_matiere.html", matiere=m)
+
+        if heure_semaine < 0 or heure_semaine > 100:
+            flash("Les heures par semaine doivent être entre 0 et 100.", "danger")
+            return render_template("ajouter_matiere.html", matiere=m)
 
         m.nom = nom
         m.coefficient = coefficient
+        m.nbr_cours_total = nbr_cours_total
+        m.heure_semaine = heure_semaine
         db.session.commit()
 
         flash("Matière modifiée.", "success")

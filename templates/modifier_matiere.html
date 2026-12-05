@@ -14,6 +14,14 @@
     <form method="post">
       <input name="nom" value="{{ matiere.nom }}" required />
       <input name="coefficient" type="number" min="1" value="{{ matiere.coefficient }}" />
+      <label
+        >Nombre total de cours
+        <input name="nbr_cours_total" type="number" min="0" value="{{ matiere.nbr_cours_total }}" />
+      </label>
+      <label
+        >Heures par semaine
+        <input name="heure_semaine" type="number" min="0" step="0.5" value="{{ matiere.heure_semaine }}" />
+      </label>
       <button type="submit">Enregistrer</button>
     </form>
     <a href="{{ url_for('matieres.liste') }}">Retour</a>
