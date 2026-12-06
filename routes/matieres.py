@@ -1,10 +1,11 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from flask_login import login_required, current_user
-from models import db, Matiere, SeancePrevue, Chapitre
+from models import db, Matiere, SeancePrevue, Chapitre, Etape
 
 matieres = Blueprint("matieres", __name__)
 JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
 METHODS = ["exercice", "memorisation", "relecture", "devoirs"]
+MAX_ETAPES = 20
 
 
 def trouver_matiere(id):
@@ -12,6 +13,11 @@ def trouver_matiere(id):
     return Matiere.query.filter_by(
         id=id, id_utilisateur=current_user.id
     ).first_or_404()
+
+
+def trouver_chapitre(m, id_chapitre):
+    """Retourne le chapitre s'il appartient à la matière m, sinon 404."""
+    return Chapitre.query.filter_by(id=id_chapitre, id_matiere=m.id).first_or_404()
 
 
 @matieres.route("/matieres")
@@ -161,7 +167,9 @@ def ajouter_chapitre(id):
     if not titre or len(titre) > 150:
         flash("Le titre est obligatoire (150 caractères maximum).", "danger")
         return redirect(url_for("matieres.chapitres", id=id))
+
     db.session.add(Chapitre(titre=titre, id_matiere=m.id))
+
     if len(m.chapitres) + 1 > m.nbr_cours_total:
         m.nbr_cours_total = len(m.chapitres) + 1
 
@@ -176,7 +184,12 @@ def ajouter_chapitre(id):
 @login_required
 def basculer_chapitre(id, id_chapitre):
     m = trouver_matiere(id)
-    c = Chapitre.query.filter_by(id=id_chapitre, id_matiere=m.id).first_or_404()
+    c = trouver_chapitre(m, id_chapitre)
+
+    if c.etapes:
+        flash("Ce chapitre a des étapes : coche ses étapes à la place.", "danger")
+        return redirect(url_for("matieres.chapitres", id=id))
+
     c.fait = not c.fait
     db.session.commit()
     return redirect(url_for("matieres.chapitres", id=id))
@@ -188,10 +201,63 @@ def basculer_chapitre(id, id_chapitre):
 @login_required
 def supprimer_chapitre(id, id_chapitre):
     m = trouver_matiere(id)
-    c = Chapitre.query.filter_by(id=id_chapitre, id_matiere=m.id).first_or_404()
+    c = trouver_chapitre(m, id_chapitre)
     db.session.delete(c)
     db.session.commit()
     flash("Chapitre supprimé.", "success")
+    return redirect(url_for("matieres.chapitres", id=id))
+
+
+@matieres.route(
+    "/matieres/<int:id>/chapitres/<int:id_chapitre>/etapes/ajouter", methods=["POST"]
+)
+@login_required
+def ajouter_etape(id, id_chapitre):
+    m = trouver_matiere(id)
+    c = trouver_chapitre(m, id_chapitre)
+    titre = request.form.get("titre", "").strip()
+
+    if not titre or len(titre) > 150:
+        flash(
+            "Le titre de l'étape est obligatoire (150 caractères maximum).", "danger"
+        )
+        return redirect(url_for("matieres.chapitres", id=id))
+    if len(c.etapes) >= MAX_ETAPES:
+        flash(f"Maximum {MAX_ETAPES} étapes par chapitre.", "danger")
+        return redirect(url_for("matieres.chapitres", id=id))
+
+    db.session.add(Etape(titre=titre, id_chapitre=c.id))
+    db.session.commit()
+    flash("Étape ajoutée.", "success")
+    return redirect(url_for("matieres.chapitres", id=id))
+
+
+@matieres.route(
+    "/matieres/<int:id>/chapitres/<int:id_chapitre>/etapes/<int:id_etape>/basculer",
+    methods=["POST"],
+)
+@login_required
+def basculer_etape(id, id_chapitre, id_etape):
+    m = trouver_matiere(id)
+    c = trouver_chapitre(m, id_chapitre)
+    e = Etape.query.filter_by(id=id_etape, id_chapitre=c.id).first_or_404()
+    e.fait = not e.fait
+    db.session.commit()
+    return redirect(url_for("matieres.chapitres", id=id))
+
+
+@matieres.route(
+    "/matieres/<int:id>/chapitres/<int:id_chapitre>/etapes/<int:id_etape>/supprimer",
+    methods=["POST"],
+)
+@login_required
+def supprimer_etape(id, id_chapitre, id_etape):
+    m = trouver_matiere(id)
+    c = trouver_chapitre(m, id_chapitre)
+    e = Etape.query.filter_by(id=id_etape, id_chapitre=c.id).first_or_404()
+    db.session.delete(e)
+    db.session.commit()
+    flash("Étape supprimée.", "success")
     return redirect(url_for("matieres.chapitres", id=id))
 
 

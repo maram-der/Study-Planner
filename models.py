@@ -34,7 +34,6 @@ class Matiere(db.Model):
     coefficient = db.Column(db.Integer, default=1)
     difficulte = db.Column(db.String(20))
     nbr_cours_total = db.Column(db.Integer, default=0)
-    pourcentage_maitrise = db.Column(db.Integer, default=0)
     heure_semaine = db.Column(db.Float, default=0)
 
     id_utilisateur = db.Column(
@@ -60,16 +59,16 @@ class Matiere(db.Model):
         "HistoriqueMaitrise", backref="matiere", cascade="all, delete-orphan"
     )
 
-    # Calculé à partir des chapitres : pas stocké dans la base
     @property
     def nbr_cours_fait(self):
-        return sum(1 for c in self.chapitres if c.fait)
+        return sum(1 for c in self.chapitres if c.est_fait)
 
     @property
     def pourcentage_avancement(self):
-        if not self.nbr_cours_total:  # total = 0 : pas de division
+        if not self.nbr_cours_total:
             return 0
-        return round(self.nbr_cours_fait / self.nbr_cours_total * 100)
+        somme = sum(c.progression for c in self.chapitres)
+        return round(somme / self.nbr_cours_total)
 
 
 class Chapitre(db.Model):
@@ -77,16 +76,51 @@ class Chapitre(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     titre = db.Column(db.String(150), nullable=False)
-    fait = db.Column(db.Boolean, default=False, nullable=False)
+    fait = db.Column(
+        db.Boolean, default=False, nullable=False
+    )  # utilisé sans étapes
 
     id_matiere = db.Column(db.Integer, db.ForeignKey("matiere.id"), nullable=False)
+
+    etapes = db.relationship(
+        "Etape",
+        backref="chapitre",
+        cascade="all, delete-orphan",
+        order_by="Etape.id",
+    )
+
+    @property
+    def est_fait(self):
+        if self.etapes:
+            return all(e.fait for e in self.etapes)
+        return self.fait
+
+    @property
+    def etapes_faites(self):
+        return sum(1 for e in self.etapes if e.fait)
+
+    @property
+    def progression(self):
+        if self.etapes:
+            return round(self.etapes_faites / len(self.etapes) * 100)
+        return 100 if self.fait else 0
+
+
+class Etape(db.Model):
+    __tablename__ = "etape"
+
+    id = db.Column(db.Integer, primary_key=True)
+    titre = db.Column(db.String(150), nullable=False)
+    fait = db.Column(db.Boolean, default=False, nullable=False)
+
+    id_chapitre = db.Column(db.Integer, db.ForeignKey("chapitre.id"), nullable=False)
 
 
 class SeancePrevue(db.Model):
     __tablename__ = "seance_prevue"
 
     id = db.Column(db.Integer, primary_key=True)
-    jour = db.Column(db.Integer, nullable=False)  # 0 = lundi ... 6 = dimanche
+    jour = db.Column(db.Integer, nullable=False)
     heures = db.Column(db.Float, nullable=False)
     methode = db.Column(db.String(30), nullable=False)
     note = db.Column(db.Text)

@@ -18,27 +18,91 @@
 
 <ul class="list-group mb-4">
   {% for c in matiere.chapitres %}
-  <li class="list-group-item d-flex justify-content-between align-items-center">
-    <span {% if c.fait %}class="text-decoration-line-through text-muted" {% endif %}>{{ c.titre }}</span>
-    <span>
-      <form
-        method="post"
-        action="{{ url_for('matieres.basculer_chapitre', id=matiere.id, id_chapitre=c.id) }}"
-        class="d-inline"
-      >
-        <button class="btn btn-sm {% if c.fait %}btn-outline-secondary{% else %}btn-primary{% endif %}">
-          {% if c.fait %}Annuler{% else %}Terminé{% endif %}
-        </button>
-      </form>
-      <form
-        method="post"
-        action="{{ url_for('matieres.supprimer_chapitre', id=matiere.id, id_chapitre=c.id) }}"
-        class="d-inline"
-        onsubmit="return confirm('Supprimer ce chapitre ?');"
-      >
-        <button class="btn btn-sm btn-outline-danger">Supprimer</button>
-      </form>
-    </span>
+  <li class="list-group-item">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span {% if c.est_fait %}class="text-decoration-line-through text-muted" {% endif %}>
+        <strong>{{ c.titre }}</strong>
+        <small class="text-muted">({{ c.progression }} %)</small>
+      </span>
+      <span>
+        {% if not c.etapes %}
+        <form
+          method="post"
+          action="{{ url_for('matieres.basculer_chapitre', id=matiere.id, id_chapitre=c.id) }}"
+          class="d-inline"
+        >
+          <button class="btn btn-sm {% if c.fait %}btn-outline-secondary{% else %}btn-primary{% endif %}">
+            {% if c.fait %}Annuler{% else %}Terminé{% endif %}
+          </button>
+        </form>
+        {% endif %}
+        <form
+          method="post"
+          action="{{ url_for('matieres.supprimer_chapitre', id=matiere.id, id_chapitre=c.id) }}"
+          class="d-inline"
+          onsubmit="return confirm('Supprimer ce chapitre et ses étapes ?');"
+        >
+          <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+        </form>
+      </span>
+    </div>
+
+    <div class="progress my-2" style="height: 5px">
+      <div
+        class="progress-bar"
+        role="progressbar"
+        aria-valuenow="{{ c.progression }}"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        style="width: 0%"
+        data-pct="{{ c.progression }}"
+      ></div>
+    </div>
+
+    {% if c.etapes %}
+    <small class="text-muted">{{ c.etapes_faites }} sur {{ c.etapes|length }} étapes</small>
+    <ul class="list-group list-group-flush mb-2">
+      {% for e in c.etapes %}
+      <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+        <span {% if e.fait %}class="text-decoration-line-through text-muted" {% endif %}>{{ e.titre }}</span>
+        <span>
+          <form
+            method="post"
+            action="{{ url_for('matieres.basculer_etape', id=matiere.id, id_chapitre=c.id, id_etape=e.id) }}"
+            class="d-inline"
+          >
+            <button class="btn btn-sm {% if e.fait %}btn-outline-secondary{% else %}btn-outline-primary{% endif %}">
+              {% if e.fait %}Annuler{% else %}Fait{% endif %}
+            </button>
+          </form>
+          <form
+            method="post"
+            action="{{ url_for('matieres.supprimer_etape', id=matiere.id, id_chapitre=c.id, id_etape=e.id) }}"
+            class="d-inline"
+            onsubmit="return confirm('Supprimer cette étape ?');"
+          >
+            <button class="btn btn-sm btn-outline-danger">×</button>
+          </form>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <form
+      method="post"
+      action="{{ url_for('matieres.ajouter_etape', id=matiere.id, id_chapitre=c.id) }}"
+      class="input-group input-group-sm"
+    >
+      <input
+        class="form-control"
+        name="titre"
+        maxlength="150"
+        placeholder="Nouvelle étape (ex : Exercices 1, Examen blanc)"
+        required
+      />
+      <button class="btn btn-outline-primary" type="submit">Ajouter l'étape</button>
+    </form>
   </li>
   {% else %}
   <li class="list-group-item">Aucun chapitre pour le moment.</li>
