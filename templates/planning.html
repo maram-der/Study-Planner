@@ -13,11 +13,22 @@
 
     <ul>
       {% for s in matiere.seances_prevues %}
-      <li>{{ jours[s.jour] }} : {{ s.heures }} h ({{ s.methode }}){% if s.note %} - {{ s.note }}{% endif %}</li>
+      <li>
+        {{ jours[s.jour] }} : {{ s.heures }} h ({{ s.methode }}){% if s.note %} - {{ s.note }}{% endif %}
+        <form
+          method="post"
+          action="{{ url_for('matieres.supprimer_seance', id=matiere.id, id_seance=s.id) }}"
+          style="display: inline"
+          onsubmit="return confirm('Supprimer cette séance ?');"
+        >
+          <button type="submit">Supprimer</button>
+        </form>
+      </li>
       {% else %}
       <li>Aucune séance prévue.</li>
       {% endfor %}
     </ul>
+
     <h2>Ajouter une séance</h2>
     <form method="post" action="{{ url_for('matieres.ajouter_seance', id=matiere.id) }}">
       <label
@@ -40,7 +51,7 @@
           <option value="exercice">Exercice</option>
           <option value="memorisation">Apprendre et mémoriser</option>
           <option value="relecture">Relire le cours</option>
-          <option value="devoirs">Devoirs ancients</option>
+          <option value="devoirs">Devoirs anciens</option>
         </select>
       </label>
 

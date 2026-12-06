@@ -139,6 +139,19 @@ def planning(id):
     return render_template("planning.html", matiere=m, jours=JOURS)
 
 
+@matieres.route(
+    "/matieres/<int:id>/planning/<int:id_seance>/supprimer", methods=["POST"]
+)
+@login_required
+def supprimer_seance(id, id_seance):
+    m = Matiere.query.filter_by(id=id, id_utilisateur=current_user.id).first_or_404()
+    s = SeancePrevue.query.filter_by(id=id_seance, id_matiere=m.id).first_or_404()
+    db.session.delete(s)
+    db.session.commit()
+    flash("Séance supprimée.", "success")
+    return redirect(url_for("matieres.planning", id=id))
+
+
 @matieres.route("/matieres/<int:id>/planning/ajouter", methods=["POST"])
 @login_required
 def ajouter_seance(id):
