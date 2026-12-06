@@ -1,23 +1,30 @@
-<!doctype html>
-<html lang="fr">
-  <head>
-    <meta charset="utf-8" />
-    <title>Ajouter une matière</title>
-  </head>
-  <body>
-    <h1>Ajouter une matière</h1>
+{% extends "base.html" %} {% block title %}Ajouter une matière{% endblock %} {% block content %}
+<h1 class="h3 mb-3">Ajouter une matière</h1>
 
-    {% with messages = get_flashed_messages(with_categories=true) %} {% for categorie, message in messages %}
-    <p class="{{ categorie }}">{{ message }}</p>
-    {% endfor %} {% endwith %}
+<form method="post" class="card card-body">
+  <div class="mb-3">
+    <label class="form-label" for="nom">Nom de la matière</label>
+    <input class="form-control" id="nom" name="nom" required />
+  </div>
 
-    <form method="post">
-      <input name="nom" placeholder="Nom de la matière" required />
-      <input name="coefficient" type="number" min="1" value="1" />
-      <input name="nbr_cours_total" type="number" min="0" value="0" />
-      <input name="heure_semaine" type="number" min="0" step="0.5" value="0" />
-      <button type="submit">Ajouter</button>
-    </form>
-    <a href="{{ url_for('matieres.liste') }}">Retour</a>
-  </body>
-</html>
+  <div class="mb-3">
+    <label class="form-label" for="coefficient">Coefficient</label>
+    <input class="form-control" id="coefficient" name="coefficient" type="number" min="1" value="1" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label" for="nbr_cours_total">Nombre total de cours</label>
+    <input class="form-control" id="nbr_cours_total" name="nbr_cours_total" type="number" min="0" value="0" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label" for="heure_semaine">Heures d'étude par semaine</label>
+    <input class="form-control" id="heure_semaine" name="heure_semaine" type="number" min="0" step="0.5" value="0" />
+  </div>
+
+  <div>
+    <button type="submit" class="btn btn-primary">Ajouter</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('matieres.liste') }}">Retour</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,36 +1,29 @@
-<!doctype html>
-<html lang="fr">
-  <head>
-    <meta charset="utf-8" />
-    <title>Mes matières</title>
-  </head>
-  <body>
-    <h1>Mes matières</h1>
+{% extends "base.html" %} {% block title %}Mes matières{% endblock %} {% block content %}
+<h1 class="h3 mb-3">Mes matières</h1>
+<a class="btn btn-primary mb-3" href="{{ url_for('matieres.ajouter') }}">Ajouter une matière</a>
 
-    {% with messages = get_flashed_messages(with_categories=true) %} {% for categorie, message in messages %}
-    <p class="{{ categorie }}">{{ message }}</p>
-    {% endfor %} {% endwith %}
-
-    <a href="{{ url_for('matieres.ajouter') }}">Ajouter une matière</a>
-
-    <ul>
-      {% for m in matieres %}
-      <li>
-        {{ m.nom }} (coefficient {{ m.coefficient }}, {{ m.nbr_cours_total }} cours, {{ m.heure_semaine }} h/semaine)
-        <a href="{{ url_for('matieres.modifier', id=m.id) }}">Modifier</a>
-        <a href="{{ url_for('matieres.planning', id=m.id) }}">Planning</a>
-        <form
-          method="post"
-          action="{{ url_for('matieres.supprimer', id=m.id) }}"
-          style="display: inline"
-          onsubmit="return confirm('Supprimer cette matière ?');"
-        >
-          <button type="submit">Supprimer</button>
-        </form>
-      </li>
-      {% else %}
-      <li>Aucune matière pour le moment.</li>
-      {% endfor %}
-    </ul>
-  </body>
-</html>
+<ul class="list-group">
+  {% for m in matieres %}
+  <li class="list-group-item d-flex justify-content-between align-items-center">
+    <span
+      >{{ m.nom }}
+      <small class="text-muted">({{ m.nbr_cours_total }} cours, {{ m.heure_semaine }} h/semaine)</small></span
+    >
+    <span>
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('matieres.planning', id=m.id) }}">Planning</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('matieres.modifier', id=m.id) }}">Modifier</a>
+      <form
+        method="post"
+        action="{{ url_for('matieres.supprimer', id=m.id) }}"
+        class="d-inline"
+        onsubmit="return confirm('Supprimer cette matière ?');"
+      >
+        <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+      </form>
+    </span>
+  </li>
+  {% else %}
+  <li class="list-group-item">Aucune matière pour le moment.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

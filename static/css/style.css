@@ -1,0 +1,26 @@
+:root {
+  --indigo: #1c1b4e;
+  --violet: #6452d9;
+  --lavender: #f3f1fc;
+}
+
+body {
+  background: var(--lavender);
+}
+.bg-indigo {
+  background: var(--indigo);
+}
+.btn-primary {
+  --bs-btn-bg: var(--violet);
+  --bs-btn-border-color: var(--violet);
+  --bs-btn-hover-bg: #4a3bb0;
+  --bs-btn-hover-border-color: #4a3bb0;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--violet);
+  --bs-btn-border-color: var(--violet);
+  --bs-btn-hover-bg: var(--violet);
+  --bs-btn-hover-border-color: var(--violet);
+  --bs-btn-active-bg: var(--violet);
+  --bs-btn-active-border-color: var(--violet);
+}
