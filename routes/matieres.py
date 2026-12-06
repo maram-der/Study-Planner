@@ -1,10 +1,17 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from flask_login import login_required, current_user
-from models import db, Matiere, SeancePrevue
+from models import db, Matiere, SeancePrevue, Chapitre
 
 matieres = Blueprint("matieres", __name__)
 JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
 METHODS = ["exercice", "memorisation", "relecture", "devoirs"]
+
+
+def trouver_matiere(id):
+    """Retourne la matière si elle appartient à l'utilisateur connecté, sinon 404."""
+    return Matiere.query.filter_by(
+        id=id, id_utilisateur=current_user.id
+    ).first_or_404()
 
 
 @matieres.route("/matieres")
@@ -72,7 +79,7 @@ def ajouter():
 @matieres.route("/matieres/<int:id>/modifier", methods=["GET", "POST"])
 @login_required
 def modifier(id):
-    m = Matiere.query.filter_by(id=id, id_utilisateur=current_user.id).first_or_404()
+    m = trouver_matiere(id)
 
     if request.method == "POST":
         nom = request.form.get("nom", "").strip()
@@ -106,6 +113,12 @@ def modifier(id):
         if nbr_cours_total < 0:
             flash("Le nombre de cours ne peut pas être négatif.", "danger")
             return render_template("modifier_matiere.html", matiere=m)
+        if nbr_cours_total < len(m.chapitres):
+            flash(
+                f"Le minimum est {len(m.chapitres)} : c'est le nombre de chapitres existants.",
+                "danger",
+            )
+            return render_template("modifier_matiere.html", matiere=m)
         if heure_semaine < 0 or heure_semaine > 100:
             flash("Les heures par semaine doivent être entre 0 et 100.", "danger")
             return render_template("modifier_matiere.html", matiere=m)
@@ -125,17 +138,67 @@ def modifier(id):
 @matieres.route("/matieres/<int:id>/supprimer", methods=["POST"])
 @login_required
 def supprimer(id):
-    m = Matiere.query.filter_by(id=id, id_utilisateur=current_user.id).first_or_404()
+    m = trouver_matiere(id)
     db.session.delete(m)
     db.session.commit()
     flash("Matière supprimée.", "success")
     return redirect(url_for("matieres.liste"))
 
 
+@matieres.route("/matieres/<int:id>/chapitres")
+@login_required
+def chapitres(id):
+    m = trouver_matiere(id)
+    return render_template("chapitres.html", matiere=m)
+
+
+@matieres.route("/matieres/<int:id>/chapitres/ajouter", methods=["POST"])
+@login_required
+def ajouter_chapitre(id):
+    m = trouver_matiere(id)
+    titre = request.form.get("titre", "").strip()
+
+    if not titre or len(titre) > 150:
+        flash("Le titre est obligatoire (150 caractères maximum).", "danger")
+        return redirect(url_for("matieres.chapitres", id=id))
+    db.session.add(Chapitre(titre=titre, id_matiere=m.id))
+    if len(m.chapitres) + 1 > m.nbr_cours_total:
+        m.nbr_cours_total = len(m.chapitres) + 1
+
+    db.session.commit()
+    flash("Chapitre ajouté.", "success")
+    return redirect(url_for("matieres.chapitres", id=id))
+
+
+@matieres.route(
+    "/matieres/<int:id>/chapitres/<int:id_chapitre>/basculer", methods=["POST"]
+)
+@login_required
+def basculer_chapitre(id, id_chapitre):
+    m = trouver_matiere(id)
+    c = Chapitre.query.filter_by(id=id_chapitre, id_matiere=m.id).first_or_404()
+    c.fait = not c.fait
+    db.session.commit()
+    return redirect(url_for("matieres.chapitres", id=id))
+
+
+@matieres.route(
+    "/matieres/<int:id>/chapitres/<int:id_chapitre>/supprimer", methods=["POST"]
+)
+@login_required
+def supprimer_chapitre(id, id_chapitre):
+    m = trouver_matiere(id)
+    c = Chapitre.query.filter_by(id=id_chapitre, id_matiere=m.id).first_or_404()
+    db.session.delete(c)
+    db.session.commit()
+    flash("Chapitre supprimé.", "success")
+    return redirect(url_for("matieres.chapitres", id=id))
+
+
 @matieres.route("/matieres/<int:id>/planning", methods=["GET"])
 @login_required
 def planning(id):
-    m = Matiere.query.filter_by(id=id, id_utilisateur=current_user.id).first_or_404()
+    m = trouver_matiere(id)
     return render_template("planning.html", matiere=m, jours=JOURS)
 
 
@@ -144,7 +207,7 @@ def planning(id):
 )
 @login_required
 def supprimer_seance(id, id_seance):
-    m = Matiere.query.filter_by(id=id, id_utilisateur=current_user.id).first_or_404()
+    m = trouver_matiere(id)
     s = SeancePrevue.query.filter_by(id=id_seance, id_matiere=m.id).first_or_404()
     db.session.delete(s)
     db.session.commit()
@@ -155,7 +218,7 @@ def supprimer_seance(id, id_seance):
 @matieres.route("/matieres/<int:id>/planning/ajouter", methods=["POST"])
 @login_required
 def ajouter_seance(id):
-    m = Matiere.query.filter_by(id=id, id_utilisateur=current_user.id).first_or_404()
+    m = trouver_matiere(id)
 
     jour = request.form.get("jour", "")
     heures = request.form.get("heures", "")

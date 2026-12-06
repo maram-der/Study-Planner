@@ -4,23 +4,41 @@
 
 <ul class="list-group">
   {% for m in matieres %}
-  <li class="list-group-item d-flex justify-content-between align-items-center">
-    <span
-      >{{ m.nom }}
-      <small class="text-muted">({{ m.nbr_cours_total }} cours, {{ m.heure_semaine }} h/semaine)</small></span
-    >
-    <span>
-      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('matieres.planning', id=m.id) }}">Planning</a>
-      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('matieres.modifier', id=m.id) }}">Modifier</a>
-      <form
-        method="post"
-        action="{{ url_for('matieres.supprimer', id=m.id) }}"
-        class="d-inline"
-        onsubmit="return confirm('Supprimer cette matière ?');"
-      >
-        <button class="btn btn-sm btn-outline-danger">Supprimer</button>
-      </form>
-    </span>
+  <li class="list-group-item">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span>
+        <strong>{{ m.nom }}</strong>
+        <small class="text-muted">(coef. {{ m.coefficient }}, {{ m.heure_semaine }} h/semaine)</small>
+      </span>
+      <span>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('matieres.chapitres', id=m.id) }}">Chapitres</a>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('matieres.planning', id=m.id) }}">Planning</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('matieres.modifier', id=m.id) }}">Modifier</a>
+        <form
+          method="post"
+          action="{{ url_for('matieres.supprimer', id=m.id) }}"
+          class="d-inline"
+          onsubmit="return confirm('Supprimer cette matière ?');"
+        >
+          <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+        </form>
+      </span>
+    </div>
+
+    <div class="mt-2">
+      <small>{{ m.nbr_cours_fait }} sur {{ m.nbr_cours_total }} cours ({{ m.pourcentage_avancement }} %)</small>
+      <div class="progress" style="height: 6px">
+        <div
+          class="progress-bar"
+          role="progressbar"
+          aria-valuenow="{{ m.pourcentage_avancement }}"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          style="width: 0%"
+          data-pct="{{ m.pourcentage_avancement }}"
+        ></div>
+      </div>
+    </div>
   </li>
   {% else %}
   <li class="list-group-item">Aucune matière pour le moment.</li>

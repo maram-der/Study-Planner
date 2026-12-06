@@ -1,7 +1,7 @@
+from datetime import date, datetime, timezone
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import date, datetime, timezone
 
 db = SQLAlchemy()
 
@@ -34,7 +34,6 @@ class Matiere(db.Model):
     coefficient = db.Column(db.Integer, default=1)
     difficulte = db.Column(db.String(20))
     nbr_cours_total = db.Column(db.Integer, default=0)
-    nbr_cours_fait = db.Column(db.Integer, default=0)
     pourcentage_maitrise = db.Column(db.Integer, default=0)
     heure_semaine = db.Column(db.Float, default=0)
 
@@ -42,6 +41,12 @@ class Matiere(db.Model):
         db.Integer, db.ForeignKey("utilisateur.id"), nullable=False
     )
 
+    chapitres = db.relationship(
+        "Chapitre",
+        backref="matiere",
+        cascade="all, delete-orphan",
+        order_by="Chapitre.id",
+    )
     seances_prevues = db.relationship(
         "SeancePrevue", backref="matiere", cascade="all, delete-orphan"
     )
@@ -55,6 +60,27 @@ class Matiere(db.Model):
         "HistoriqueMaitrise", backref="matiere", cascade="all, delete-orphan"
     )
 
+    # Calculé à partir des chapitres : pas stocké dans la base
+    @property
+    def nbr_cours_fait(self):
+        return sum(1 for c in self.chapitres if c.fait)
+
+    @property
+    def pourcentage_avancement(self):
+        if not self.nbr_cours_total:  # total = 0 : pas de division
+            return 0
+        return round(self.nbr_cours_fait / self.nbr_cours_total * 100)
+
+
+class Chapitre(db.Model):
+    __tablename__ = "chapitre"
+
+    id = db.Column(db.Integer, primary_key=True)
+    titre = db.Column(db.String(150), nullable=False)
+    fait = db.Column(db.Boolean, default=False, nullable=False)
+
+    id_matiere = db.Column(db.Integer, db.ForeignKey("matiere.id"), nullable=False)
+
 
 class SeancePrevue(db.Model):
     __tablename__ = "seance_prevue"
@@ -62,9 +88,7 @@ class SeancePrevue(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     jour = db.Column(db.Integer, nullable=False)  # 0 = lundi ... 6 = dimanche
     heures = db.Column(db.Float, nullable=False)
-    methode = db.Column(
-        db.String(30), nullable=False
-    )  # exercices / memorisation / relecture
+    methode = db.Column(db.String(30), nullable=False)
     note = db.Column(db.Text)
 
     id_matiere = db.Column(db.Integer, db.ForeignKey("matiere.id"), nullable=False)
@@ -77,14 +101,10 @@ class SeanceEtude(db.Model):
     date_debut = db.Column(
         db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
     )
-    duree_secondes = db.Column(db.Integer, default=0)  # temps déjà cumulé
-
-    # État du chronomètre (voir explication plus bas)
-    statut = db.Column(
-        db.String(20), default="en_cours"
-    )  # en_cours / en_pause / terminee
-    debut_segment = db.Column(db.DateTime)  # heure du dernier démarrage/reprise
-    manuelle = db.Column(db.Boolean, default=False)  # RF22
+    duree_secondes = db.Column(db.Integer, default=0)
+    statut = db.Column(db.String(20), default="en_cours")
+    debut_segment = db.Column(db.DateTime)
+    manuelle = db.Column(db.Boolean, default=False)
 
     id_matiere = db.Column(db.Integer, db.ForeignKey("matiere.id"), nullable=False)
 
@@ -93,12 +113,12 @@ class Echeance(db.Model):
     __tablename__ = "echeance"
 
     id = db.Column(db.Integer, primary_key=True)
-    type = db.Column(db.String(20), nullable=False)  # DS / examen / projet
+    type = db.Column(db.String(20), nullable=False)
     titre = db.Column(db.String(150), nullable=False)
     description = db.Column(db.Text)
     date_echeance = db.Column(db.Date, nullable=False)
     termine = db.Column(db.Boolean, default=False)
-    alerte_jours = db.Column(db.Integer, default=3)  # RF18 : 3, 2 ou 1
+    alerte_jours = db.Column(db.Integer, default=3)
 
     id_matiere = db.Column(db.Integer, db.ForeignKey("matiere.id"), nullable=False)
 

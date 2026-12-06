@@ -1,0 +1,60 @@
+{% extends "base.html" %} {% block title %}Chapitres : {{ matiere.nom }}{% endblock %} {% block content %}
+<h1 class="h3 mb-1">Chapitres : {{ matiere.nom }}</h1>
+<p class="text-muted">
+  {{ matiere.nbr_cours_fait }} sur {{ matiere.nbr_cours_total }} terminés ({{ matiere.pourcentage_avancement }} %)
+</p>
+
+<div class="progress mb-4" style="height: 10px">
+  <div
+    class="progress-bar"
+    role="progressbar"
+    aria-valuenow="{{ matiere.pourcentage_avancement }}"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    style="width: 0%"
+    data-pct="{{ matiere.pourcentage_avancement }}"
+  ></div>
+</div>
+
+<ul class="list-group mb-4">
+  {% for c in matiere.chapitres %}
+  <li class="list-group-item d-flex justify-content-between align-items-center">
+    <span {% if c.fait %}class="text-decoration-line-through text-muted" {% endif %}>{{ c.titre }}</span>
+    <span>
+      <form
+        method="post"
+        action="{{ url_for('matieres.basculer_chapitre', id=matiere.id, id_chapitre=c.id) }}"
+        class="d-inline"
+      >
+        <button class="btn btn-sm {% if c.fait %}btn-outline-secondary{% else %}btn-primary{% endif %}">
+          {% if c.fait %}Annuler{% else %}Terminé{% endif %}
+        </button>
+      </form>
+      <form
+        method="post"
+        action="{{ url_for('matieres.supprimer_chapitre', id=matiere.id, id_chapitre=c.id) }}"
+        class="d-inline"
+        onsubmit="return confirm('Supprimer ce chapitre ?');"
+      >
+        <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+      </form>
+    </span>
+  </li>
+  {% else %}
+  <li class="list-group-item">Aucun chapitre pour le moment.</li>
+  {% endfor %}
+</ul>
+
+<h2 class="h5">Ajouter un chapitre</h2>
+<form method="post" action="{{ url_for('matieres.ajouter_chapitre', id=matiere.id) }}" class="card card-body mb-3">
+  <div class="mb-3">
+    <label class="form-label" for="titre">Titre du chapitre</label>
+    <input class="form-control" id="titre" name="titre" maxlength="150" required />
+  </div>
+  <div>
+    <button type="submit" class="btn btn-primary">Ajouter</button>
+  </div>
+</form>
+
+<a class="btn btn-outline-secondary" href="{{ url_for('matieres.liste') }}">Retour</a>
+{% endblock %}
