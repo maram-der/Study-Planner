@@ -1,0 +1,131 @@
+{% extends "base.html" %} {% block title %}Accueil{% endblock %} {% block content %}
+<div class="mb-4">
+  <p class="text-muted mb-1">{{ date_du_jour }}</p>
+  <h1 class="h3 mb-0">Bonjour, {{ current_user.nom }}</h1>
+</div>
+
+{% if not matieres %}
+{# Premier lancement : aucune matière, on guide l'étudiant #}
+<div class="card sp-card text-center py-5">
+  <div class="card-body">
+    <p class="h5 mb-2">Bienvenue sur StudyPlanner</p>
+    <p class="text-muted mb-4">Commencez par ajouter vos matières, puis planifiez vos séances de la semaine.</p>
+    <a class="btn btn-primary" href="{{ url_for('matieres.ajouter') }}">Ajouter une matière</a>
+  </div>
+</div>
+{% else %}
+
+{# ---------- Chiffres clés ---------- #}
+<div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+  <div class="col">
+    <div class="card sp-card stat-card h-100">
+      <div class="card-body">
+        <div class="stat-label">Matières</div>
+        <div class="stat-valeur">{{ matieres | length }}</div>
+        <small class="text-muted">suivies ce semestre</small>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card sp-card stat-card h-100">
+      <div class="card-body">
+        <div class="stat-label">Heures planifiées</div>
+        <div class="stat-valeur">{{ '%g' % heures_prevues }} h</div>
+        <small class="text-muted">sur {{ '%g' % objectif }} h d'objectif par semaine</small>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card sp-card stat-card h-100">
+      <div class="card-body">
+        <div class="stat-label">Avancement global</div>
+        <div class="stat-valeur">{{ avancement }} %</div>
+        <div class="progress mt-2" style="height: 6px">
+          <div class="progress-bar" role="progressbar" aria-label="Avancement global" aria-valuenow="{{ avancement }}"
+            aria-valuemin="0" aria-valuemax="100" style="width: 0%" data-pct="{{ avancement }}"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card sp-card stat-card h-100">
+      <div class="card-body">
+        <div class="stat-label">Cours terminés</div>
+        <div class="stat-valeur">{{ cours_faits }}</div>
+        <small class="text-muted">sur {{ total_cours }} cours au total</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7 d-flex flex-column gap-4">
+    {# ---------- Séances du jour ---------- #}
+    <div class="card sp-card">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Aujourd'hui · {{ semaine[jour].nom }}</h2>
+        {% for s in semaine[jour].seances %}
+        <a class="seance-item" href="{{ url_for('matieres.planning', id=s.matiere.id) }}">
+          <span class="seance-heures">{{ '%g' % s.heures }} h</span>
+          <span class="flex-grow-1 min-w-0">
+            <strong class="d-block text-truncate">{{ s.matiere.nom }}</strong>
+            <small class="text-muted">{{ methodes.get(s.methode, s.methode) }}{% if s.note %} · {{ s.note }}{% endif %}</small>
+          </span>
+        </a>
+        {% else %}
+        <p class="text-muted mb-0">
+          Aucune séance prévue aujourd'hui.
+          {% if prochain %}Prochaine séance : <strong>{{ prochain.nom }}</strong>
+          ({{ prochain.seances[0].matiere.nom }}, {{ '%g' % prochain.seances[0].heures }} h).{% endif %}
+        </p>
+        {% endfor %}
+      </div>
+    </div>
+
+    {# ---------- Charge de la semaine (barres en CSS) ---------- #}
+    <div class="card sp-card">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Ma semaine</h2>
+        <div class="semaine">
+          {% for j in semaine %}
+          <div class="semaine-jour {% if loop.index0 == jour %}aujourdhui{% endif %}">
+            <small class="semaine-heures">{% if j.heures %}{{ '%g' % j.heures }} h{% else %}–{% endif %}</small>
+            <div class="semaine-piste">
+              <div class="semaine-barre" style="height: {{ j.hauteur }}%"></div>
+            </div>
+            <small class="semaine-nom">{{ j.nom[:3] }}</small>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ---------- Avancement par matière, la moins avancée en premier ---------- #}
+  <div class="col-lg-5">
+    <div class="card sp-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+          <h2 class="h5 mb-0">Avancement par matière</h2>
+          <a class="small" href="{{ url_for('matieres.liste') }}">Tout voir</a>
+        </div>
+        {% for m in matieres %}
+        <a class="avancement-item" href="{{ url_for('matieres.chapitres', id=m.id) }}">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-truncate me-2">{{ m.nom }}</span>
+            <strong>{{ m.pourcentage_avancement }} %</strong>
+          </div>
+          <div class="progress" style="height: 6px">
+            <div class="progress-bar" role="progressbar" aria-label="Avancement de {{ m.nom }}"
+              aria-valuenow="{{ m.pourcentage_avancement }}" aria-valuemin="0" aria-valuemax="100" style="width: 0%"
+              data-pct="{{ m.pourcentage_avancement }}"></div>
+          </div>
+        </a>
+        {% endfor %}
+        <small class="text-muted d-block mt-3">Les matières les moins avancées sont en haut de la liste.</small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

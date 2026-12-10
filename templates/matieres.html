@@ -1,47 +1,71 @@
 {% extends "base.html" %} {% block title %}Mes matières{% endblock %} {% block content %}
-<h1 class="h3 mb-3">Mes matières</h1>
-<a class="btn btn-primary mb-3" href="{{ url_for('matieres.ajouter') }}">Ajouter une matière</a>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <h1 class="h3 mb-0">Mes matières</h1>
+  <a class="btn btn-primary" href="{{ url_for('matieres.ajouter') }}">Ajouter une matière</a>
+</div>
 
-<ul class="list-group">
+{# Une carte par matière : 1 colonne sur téléphone, 2 sur tablette, 3 sur ordinateur #}
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
   {% for m in matieres %}
-  <li class="list-group-item">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-      <span>
-        <strong>{{ m.nom }}</strong>
-        <small class="text-muted">(coef. {{ m.coefficient }}, {{ m.heure_semaine }} h/semaine)</small>
-      </span>
-      <span>
-        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('matieres.chapitres', id=m.id) }}">Chapitres</a>
-        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('matieres.planning', id=m.id) }}">Planning</a>
-        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('matieres.modifier', id=m.id) }}">Modifier</a>
-        <form
-          method="post"
-          action="{{ url_for('matieres.supprimer', id=m.id) }}"
-          class="d-inline"
-          onsubmit="return confirm('Supprimer cette matière ?');"
-        >
-          <button class="btn btn-sm btn-outline-danger">Supprimer</button>
-        </form>
-      </span>
-    </div>
+  <div class="col">
+    <div class="card matiere-card h-100">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <span class="matiere-initiale">{{ m.nom[:1] | upper }}</span>
+          <div class="min-w-0">
+            <h2 class="h5 card-title mb-1 text-truncate" title="{{ m.nom }}">{{ m.nom }}</h2>
+            <span class="badge matiere-badge">Coef. {{ m.coefficient }}</span>
+            <span class="badge matiere-badge">{{ '%g' % (m.heure_semaine or 0) }} h / semaine</span>
+          </div>
+        </div>
 
-    <div class="mt-2">
-      <small>{{ m.nbr_cours_fait }} sur {{ m.nbr_cours_total }} cours ({{ m.pourcentage_avancement }} %)</small>
-      <div class="progress" style="height: 6px">
-        <div
-          class="progress-bar"
-          role="progressbar"
-          aria-valuenow="{{ m.pourcentage_avancement }}"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          style="width: 0%"
-          data-pct="{{ m.pourcentage_avancement }}"
-        ></div>
+        {# Avancement : cours terminés sur le total #}
+        <div class="mt-auto">
+          <div class="d-flex justify-content-between align-items-baseline mb-1">
+            <small class="text-muted">{{ m.nbr_cours_fait }} sur {{ m.nbr_cours_total }} cours</small>
+            <span class="matiere-pct">{{ m.pourcentage_avancement }} %</span>
+          </div>
+          <div class="progress" style="height: 8px">
+            <div
+              class="progress-bar"
+              role="progressbar"
+              aria-label="Avancement de {{ m.nom }}"
+              aria-valuenow="{{ m.pourcentage_avancement }}"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              style="width: 0%"
+              data-pct="{{ m.pourcentage_avancement }}"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer matiere-actions d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-primary" href="{{ url_for('matieres.chapitres', id=m.id) }}">Chapitres</a>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('matieres.planning', id=m.id) }}">Planning</a>
+        <div class="d-flex gap-2 ms-auto">
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('matieres.modifier', id=m.id) }}">Modifier</a>
+          <form
+            method="post"
+            action="{{ url_for('matieres.supprimer', id=m.id) }}"
+            onsubmit="return confirm('Supprimer cette matière ?');"
+          >
+            <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+          </form>
+        </div>
       </div>
     </div>
-  </li>
+  </div>
   {% else %}
-  <li class="list-group-item">Aucune matière pour le moment.</li>
+  <div class="col-12 col-md-12 col-xl-12">
+    <div class="card matiere-card text-center py-5">
+      <div class="card-body">
+        <p class="h5 mb-2">Aucune matière pour le moment</p>
+        <p class="text-muted mb-4">Ajoutez votre première matière pour commencer à planifier.</p>
+        <a class="btn btn-primary" href="{{ url_for('matieres.ajouter') }}">Ajouter une matière</a>
+      </div>
+    </div>
+  </div>
   {% endfor %}
-</ul>
+</div>
 {% endblock %}

@@ -24,3 +24,155 @@ body {
   --bs-btn-active-bg: var(--violet);
   --bs-btn-active-border-color: var(--violet);
 }
+
+/* ---------- Cartes des matières (matieres.html) ---------- */
+.matiere-card {
+  border: 1px solid #e4e0f7;
+  border-radius: 1rem;
+  box-shadow: 0 2px 6px rgba(28, 27, 78, 0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.matiere-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(28, 27, 78, 0.12);
+}
+/* Pastille avec la première lettre de la matière */
+.matiere-initiale {
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.8rem;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--violet);
+  background: #ebe7fb;
+}
+.min-w-0 {
+  min-width: 0;
+}
+.matiere-badge {
+  font-weight: 500;
+  color: var(--indigo);
+  background: var(--lavender);
+  border: 1px solid #e4e0f7;
+}
+.matiere-pct {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--indigo);
+}
+.matiere-card .progress-bar {
+  background: var(--violet);
+}
+.matiere-actions {
+  background: transparent;
+  border-top: 1px solid #eeebf9;
+  border-radius: 0 0 1rem 1rem !important;
+}
+
+/* ---------- Tableau de bord (accueil.html) ---------- */
+.sp-card {
+  border: 1px solid #e4e0f7;
+  border-radius: 1rem;
+  box-shadow: 0 2px 6px rgba(28, 27, 78, 0.06);
+}
+.sp-card .progress-bar {
+  background: var(--violet);
+}
+.stat-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a86b0;
+}
+.stat-valeur {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--indigo);
+}
+/* Une séance du jour */
+.seance-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 0.75rem;
+  margin: 0 -0.75rem;
+  border-radius: 0.6rem;
+  color: inherit;
+  text-decoration: none;
+}
+.seance-item:hover {
+  background: var(--lavender);
+}
+.seance-heures {
+  flex: 0 0 auto;
+  min-width: 3.2rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.5rem;
+  text-align: center;
+  font-weight: 700;
+  color: var(--violet);
+  background: #ebe7fb;
+}
+/* Graphique de la semaine : une barre par jour */
+.semaine {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+}
+.semaine-jour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0;
+  border-radius: 0.6rem;
+}
+.semaine-jour.aujourdhui {
+  background: var(--lavender);
+  outline: 1px solid #d9d3f6;
+}
+.semaine-piste {
+  width: 60%;
+  max-width: 2.2rem;
+  height: 110px;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 0.4rem;
+  background: #f1eff9;
+}
+.semaine-barre {
+  width: 100%;
+  border-radius: 0.4rem;
+  background: var(--violet);
+}
+.semaine-heures {
+  font-weight: 600;
+  color: var(--indigo);
+}
+.semaine-nom {
+  color: #8a86b0;
+}
+.aujourdhui .semaine-nom {
+  font-weight: 700;
+  color: var(--violet);
+}
+/* Une ligne d'avancement cliquable */
+.avancement-item {
+  display: block;
+  padding: 0.5rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+.avancement-item:hover span {
+  color: var(--violet);
+}
+.sp-card a.small {
+  color: var(--violet);
+  text-decoration: none;
+  font-weight: 600;
+}
