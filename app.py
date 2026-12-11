@@ -1,3 +1,10 @@
+"""Point d'entrée de StudyPlanner : configuration de Flask, connexion et tableau de bord.
+
+Lancement en local :  flask --app app run   (ou  python app.py)
+La base SQLite est créée automatiquement au premier lancement dans instance/studyplanner.db.
+"""
+
+import os
 from datetime import date
 from flask import Flask, render_template
 from flask_login import LoginManager, login_required, current_user
@@ -7,33 +14,38 @@ from routes.matieres import matieres, JOURS
 
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "change moi plus tard"
+# Clé qui signe le cookie de session : lue dans la variable d'environnement SECRET_KEY
+# (obligatoire en ligne) ; la valeur par défaut ne sert qu'en développement local.
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "cle-de-developpement-locale")
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///studyplanner.db"
 
 db.init_app(app)
-app.register_blueprint(auth)  ##blue prints
+# Les routes sont regroupées en blueprints (dossier routes/)
+app.register_blueprint(auth)
 app.register_blueprint(matieres)
 login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = (
-    "auth.connexion"  # where to send people who aren't logged in
+    "auth.connexion"  # page où sont envoyés les visiteurs non connectés
 )
 login_manager.login_message = "Connecte-toi pour accéder à cette page."
 
 
 @login_manager.user_loader
 def charger_utilisateur(user_id):
-    # Flask-Login keeps only the user's id in the session cookie.
-    # On every request it calls this function to get the full object back.
+    """Flask-Login ne garde que l'id dans le cookie ; à chaque requête il recharge l'utilisateur ici."""
     return db.session.get(Utilisateur, int(user_id))
 
 
+# Crée les tables manquantes au démarrage (aucune donnée existante n'est effacée)
 with app.app_context():
     db.create_all()
 
 
+# Noms français pour afficher la date du jour sans dépendre de la langue du système
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
         "août", "septembre", "octobre", "novembre", "décembre"]
+# Libellés affichés pour les méthodes d'étude
 METHODES = {"exercice": "Exercice", "memorisation": "Mémorisation",
             "relecture": "Relecture", "devoirs": "Devoirs"}
 
@@ -87,5 +99,6 @@ def accueil():
     )
 
 
+# Lancement direct avec « python app.py » (mode debug, en local uniquement)
 if __name__ == "__main__":
     app.run(debug=True)

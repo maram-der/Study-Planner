@@ -1,11 +1,21 @@
+"""Routes des matières, des chapitres/étapes et du planning (couche « Contrôleur »).
+
+Toutes les routes exigent d'être connecté (@login_required) et passent par
+trouver_matiere() : un étudiant ne peut jamais lire ni modifier la matière d'un
+autre (réponse 404). Les formulaires sont validés ici ; en cas d'erreur un
+message flash() est affiché et rien n'est enregistré.
+"""
+
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from flask_login import login_required, current_user
 from models import db, Matiere, SeancePrevue, Chapitre, Etape
 
 matieres = Blueprint("matieres", __name__)
+# Index 0 à 6 enregistré dans SeancePrevue.jour
 JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
+# Méthodes d'étude acceptées pour une séance planifiée
 METHODS = ["exercice", "memorisation", "relecture", "devoirs"]
-MAX_ETAPES = 20
+MAX_ETAPES = 20  # limite d'étapes par chapitre
 
 
 def trouver_matiere(id):
@@ -23,6 +33,7 @@ def trouver_chapitre(m, id_chapitre):
 @matieres.route("/matieres")
 @login_required
 def liste():
+    """Affiche les matières de l'étudiant connecté sous forme de cartes."""
     mes_matieres = Matiere.query.filter_by(id_utilisateur=current_user.id).all()
     return render_template("matieres.html", matieres=mes_matieres)
 
@@ -30,6 +41,7 @@ def liste():
 @matieres.route("/matieres/ajouter", methods=["GET", "POST"])
 @login_required
 def ajouter():
+    """Formulaire d'ajout d'une matière (GET) et enregistrement après validation (POST)."""
     if request.method == "POST":
         nom = request.form.get("nom", "").strip()
         coefficient = request.form.get("coefficient", "1")
@@ -85,6 +97,7 @@ def ajouter():
 @matieres.route("/matieres/<int:id>/modifier", methods=["GET", "POST"])
 @login_required
 def modifier(id):
+    """Modifie une matière ; le nombre de cours ne peut pas descendre sous le nombre de chapitres existants."""
     m = trouver_matiere(id)
 
     if request.method == "POST":
@@ -144,6 +157,7 @@ def modifier(id):
 @matieres.route("/matieres/<int:id>/supprimer", methods=["POST"])
 @login_required
 def supprimer(id):
+    """Supprime une matière et, par cascade, ses chapitres, étapes et séances."""
     m = trouver_matiere(id)
     db.session.delete(m)
     db.session.commit()
@@ -154,6 +168,7 @@ def supprimer(id):
 @matieres.route("/matieres/<int:id>/chapitres")
 @login_required
 def chapitres(id):
+    """Affiche les chapitres et étapes d'une matière avec leur progression."""
     m = trouver_matiere(id)
     return render_template("chapitres.html", matiere=m)
 
@@ -161,6 +176,7 @@ def chapitres(id):
 @matieres.route("/matieres/<int:id>/chapitres/ajouter", methods=["POST"])
 @login_required
 def ajouter_chapitre(id):
+    """Ajoute un chapitre ; augmente nbr_cours_total si le nombre de chapitres le dépasse."""
     m = trouver_matiere(id)
     titre = request.form.get("titre", "").strip()
 
@@ -183,6 +199,7 @@ def ajouter_chapitre(id):
 )
 @login_required
 def basculer_chapitre(id, id_chapitre):
+    """Coche ou décoche un chapitre sans étapes (sinon ce sont les étapes qu'on coche)."""
     m = trouver_matiere(id)
     c = trouver_chapitre(m, id_chapitre)
 
@@ -200,6 +217,7 @@ def basculer_chapitre(id, id_chapitre):
 )
 @login_required
 def supprimer_chapitre(id, id_chapitre):
+    """Supprime un chapitre et ses étapes."""
     m = trouver_matiere(id)
     c = trouver_chapitre(m, id_chapitre)
     db.session.delete(c)
@@ -213,6 +231,7 @@ def supprimer_chapitre(id, id_chapitre):
 )
 @login_required
 def ajouter_etape(id, id_chapitre):
+    """Ajoute une étape à un chapitre (au plus MAX_ETAPES)."""
     m = trouver_matiere(id)
     c = trouver_chapitre(m, id_chapitre)
     titre = request.form.get("titre", "").strip()
@@ -238,6 +257,7 @@ def ajouter_etape(id, id_chapitre):
 )
 @login_required
 def basculer_etape(id, id_chapitre, id_etape):
+    """Coche ou décoche une étape ; l'avancement du chapitre et de la matière est recalculé à l'affichage."""
     m = trouver_matiere(id)
     c = trouver_chapitre(m, id_chapitre)
     e = Etape.query.filter_by(id=id_etape, id_chapitre=c.id).first_or_404()
@@ -252,6 +272,7 @@ def basculer_etape(id, id_chapitre, id_etape):
 )
 @login_required
 def supprimer_etape(id, id_chapitre, id_etape):
+    """Supprime une étape d'un chapitre."""
     m = trouver_matiere(id)
     c = trouver_chapitre(m, id_chapitre)
     e = Etape.query.filter_by(id=id_etape, id_chapitre=c.id).first_or_404()
@@ -264,6 +285,7 @@ def supprimer_etape(id, id_chapitre, id_etape):
 @matieres.route("/matieres/<int:id>/planning", methods=["GET"])
 @login_required
 def planning(id):
+    """Affiche les séances planifiées d'une matière et le formulaire d'ajout."""
     m = trouver_matiere(id)
     return render_template("planning.html", matiere=m, jours=JOURS)
 
@@ -273,6 +295,7 @@ def planning(id):
 )
 @login_required
 def supprimer_seance(id, id_seance):
+    """Supprime une séance planifiée."""
     m = trouver_matiere(id)
     s = SeancePrevue.query.filter_by(id=id_seance, id_matiere=m.id).first_or_404()
     db.session.delete(s)
@@ -284,6 +307,7 @@ def supprimer_seance(id, id_seance):
 @matieres.route("/matieres/<int:id>/planning/ajouter", methods=["POST"])
 @login_required
 def ajouter_seance(id):
+    """Ajoute une séance : jour 0 à 6, durée de plus de 0 à 4 h, méthode parmi METHODS."""
     m = trouver_matiere(id)
 
     jour = request.form.get("jour", "")
