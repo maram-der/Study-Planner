@@ -4,7 +4,6 @@
   <a class="btn btn-primary" href="{{ url_for('matieres.ajouter') }}">Ajouter une matière</a>
 </div>
 
-{# Une carte par matière : 1 colonne sur téléphone, 2 sur tablette, 3 sur ordinateur #}
 <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
   {% for m in matieres %}
   <div class="col">
@@ -19,7 +18,6 @@
           </div>
         </div>
 
-        {# Avancement : cours terminés sur le total #}
         <div class="mt-auto">
           <div class="d-flex justify-content-between align-items-baseline mb-1">
             <small class="text-muted">{{ m.nbr_cours_fait }} sur {{ m.nbr_cours_total }} cours</small>

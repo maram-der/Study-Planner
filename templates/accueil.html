@@ -5,7 +5,6 @@
 </div>
 
 {% if not matieres %}
-{# Premier lancement : aucune matière, on guide l'étudiant #}
 <div class="card sp-card text-center py-5">
   <div class="card-body">
     <p class="h5 mb-2">Bienvenue sur StudyPlanner</p>
@@ -15,7 +14,6 @@
 </div>
 {% else %}
 
-{# ---------- Chiffres clés ---------- #}
 <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
   <div class="col">
     <div class="card sp-card stat-card h-100">
@@ -60,7 +58,6 @@
 
 <div class="row g-4">
   <div class="col-lg-7 d-flex flex-column gap-4">
-    {# ---------- Séances du jour ---------- #}
     <div class="card sp-card">
       <div class="card-body">
         <h2 class="h5 mb-3">Aujourd'hui · {{ semaine[jour].nom }}</h2>
@@ -82,7 +79,6 @@
       </div>
     </div>
 
-    {# ---------- Charge de la semaine (barres en CSS) ---------- #}
     <div class="card sp-card">
       <div class="card-body">
         <h2 class="h5 mb-3">Ma semaine</h2>
@@ -101,7 +97,6 @@
     </div>
   </div>
 
-  {# ---------- Avancement par matière, la moins avancée en premier ---------- #}
   <div class="col-lg-5">
     <div class="card sp-card h-100">
       <div class="card-body">

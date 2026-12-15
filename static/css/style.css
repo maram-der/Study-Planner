@@ -25,7 +25,6 @@ body {
   --bs-btn-active-border-color: var(--violet);
 }
 
-/* ---------- Cartes des matières (matieres.html) ---------- */
 .matiere-card {
   border: 1px solid #e4e0f7;
   border-radius: 1rem;
@@ -36,7 +35,6 @@ body {
   transform: translateY(-3px);
   box-shadow: 0 10px 24px rgba(28, 27, 78, 0.12);
 }
-/* Pastille avec la première lettre de la matière */
 .matiere-initiale {
   flex: 0 0 auto;
   width: 3rem;
@@ -72,7 +70,6 @@ body {
   border-radius: 0 0 1rem 1rem !important;
 }
 
-/* ---------- Tableau de bord (accueil.html) ---------- */
 .sp-card {
   border: 1px solid #e4e0f7;
   border-radius: 1rem;
@@ -94,7 +91,6 @@ body {
   line-height: 1.2;
   color: var(--indigo);
 }
-/* Une séance du jour */
 .seance-item {
   display: flex;
   align-items: center;
@@ -118,7 +114,6 @@ body {
   color: var(--violet);
   background: #ebe7fb;
 }
-/* Graphique de la semaine : une barre par jour */
 .semaine {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -161,7 +156,6 @@ body {
   font-weight: 700;
   color: var(--violet);
 }
-/* Une ligne d'avancement cliquable */
 .avancement-item {
   display: block;
   padding: 0.5rem 0;

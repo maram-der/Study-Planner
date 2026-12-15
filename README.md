@@ -31,29 +31,60 @@ Mini-projet du module **Outils de travail collaboratif (Génie logiciel)** — L
 
 ## Installation et lancement
 
-Prérequis : Python 3.10 ou plus récent et Git.
+**Prérequis :** [Python 3.10 ou plus récent](https://www.python.org/downloads/). Sous Windows, cocher « Add python.exe to PATH » pendant l'installation.
 
-```bash
-git clone https://github.com/maram-der/Study-Planner.git
-cd Study-Planner
-python -m venv venv
-```
+**Récupérer le projet :** sur GitHub, bouton **Code → Download ZIP**, puis extraire le dossier. Avec Git : `git clone https://github.com/maram-der/Study-Planner.git`.
 
-Activer l'environnement virtuel :
+### Windows : un double-clic
 
-- Windows (PowerShell) : `venv\Scripts\Activate.ps1`
-- Linux / macOS : `source venv/bin/activate`
+Double-cliquer sur **`lancer.bat`**, dans le dossier du projet.
 
-Puis installer les dépendances et lancer l'application :
+- Le premier lancement installe tout ce qu'il faut (1 à 2 minutes, connexion Internet nécessaire).
+- Le navigateur s'ouvre ensuite sur <http://127.0.0.1:5000>.
+- Pour arrêter l'application, fermer la fenêtre noire.
+
+### Windows, Linux ou macOS : deux commandes
+
+Dans un terminal ouvert dans le dossier du projet :
 
 ```bash
 pip install -r requirements.txt
-flask --app app run
+python app.py
 ```
 
-Ouvrir <http://127.0.0.1:5000>, créer un compte avec **Inscription**, puis se connecter.
+Puis ouvrir <http://127.0.0.1:5000>. Pour arrêter : `Ctrl + C` dans le terminal.
 
-La base SQLite `instance/studyplanner.db` est créée automatiquement au premier lancement. Pour repartir de zéro, il suffit d'arrêter l'application et de supprimer ce fichier.
+Sous Linux et macOS, écrire `pip3` et `python3` si `pip` et `python` ne sont pas reconnus.
+
+### Première utilisation
+
+Créer un compte avec **Inscription**, puis se connecter. La base de données (`instance/studyplanner.db`) est créée toute seule au premier lancement.
+
+### En cas de problème
+
+| Problème | Solution |
+|---|---|
+| `python` ou `pip` n'est pas reconnu (Windows) | Remplacer par `py` et `py -m pip`, ou réinstaller Python en cochant « Add python.exe to PATH ». |
+| Le port 5000 est déjà pris (sur macOS, il l'est souvent par AirPlay) | Lancer `flask --app app run --port 5050` et ouvrir <http://127.0.0.1:5050>. |
+| « Email ou mot de passe incorrect » avec un compte qui existe | Une autre copie de l'application tourne déjà, avec sa propre base. Fermer toutes les fenêtres où StudyPlanner tourne, puis relancer. |
+| Repartir d'une base vide | Arrêter l'application, puis supprimer `instance/studyplanner.db`. |
+
+<details>
+<summary>Installation avec un environnement virtuel (facultatif, pour ne pas mélanger les dépendances avec celles d'autres projets)</summary>
+
+`lancer.bat` le fait déjà tout seul. À la main :
+
+```bash
+python -m venv venv
+venv\Scripts\python -m pip install -r requirements.txt    # Windows
+venv\Scripts\python app.py                                # Windows
+venv/bin/python -m pip install -r requirements.txt        # Linux / macOS
+venv/bin/python app.py                                    # Linux / macOS
+```
+
+Il n'y a pas besoin d'« activer » l'environnement : on appelle directement le Python qu'il contient.
+
+</details>
 
 ### Configuration
 
@@ -78,6 +109,7 @@ Study-Planner/
 │   ├── chapitres.html   # chapitres, étapes et avancement d'une matière
 │   └── planning.html    # séances planifiées d'une matière
 ├── static/css/style.css # couleurs et styles propres à l'application
+├── lancer.bat           # installation et lancement en un double-clic (Windows)
 └── requirements.txt     # dépendances Python
 ```
 
